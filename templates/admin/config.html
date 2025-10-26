@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+
+{% block title %}SEO 설정{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <h1 class="h3 mb-4 text-gray-800">
+        <i class="bi bi-search"></i> SEO 최적화 설정
+    </h1>
+    
+    {% if request.query_params.get('saved') %}
+    <div class="alert alert-success alert-dismissible fade show">
+        <i class="bi bi-check-circle"></i> SEO 설정이 저장되었습니다.
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    {% endif %}
+    
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">기본 SEO 정보</h6>
+                </div>
+                <div class="card-body">
+                    <form method="post" action="/admin/seo/config">
+                        <div class="mb-3">
+                            <label for="site_name" class="form-label"><strong>사이트 이름</strong></label>
+                            <input type="text" class="form-control" id="site_name" name="site_name" value="{{ config.site_name }}" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="site_description" class="form-label"><strong>사이트 설명</strong></label>
+                            <textarea class="form-control" id="site_description" name="site_description" rows="3">{{ config.site_description }}</textarea>
+                            <small class="text-muted">검색 결과에 표시될 사이트 설명 (150자 이내 권장)</small>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="site_keywords" class="form-label"><strong>키워드</strong></label>
+                            <input type="text" class="form-control" id="site_keywords" name="site_keywords" value="{{ config.site_keywords }}">
+                            <small class="text-muted">쉼표(,)로 구분하여 입력하세요</small>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="og_image" class="form-label"><strong>OG 이미지 URL</strong></label>
+                            <input type="text" class="form-control" id="og_image" name="og_image" value="{{ config.og_image }}">
+                            <small class="text-muted">SNS 공유시 표시될 이미지 (1200x630px 권장)</small>
+                        </div>
+                        
+                        <hr class="my-4">
+                        
+                        <h6 class="font-weight-bold mb-3">기능 활성화</h6>
+                        
+                        <div class="form-check form-switch mb-3">
+                            <input class="form-check-input" type="checkbox" name="enable_sitemap" value="true" id="enable_sitemap" {% if config.enable_sitemap %}checked{% endif %}>
+                            <label class="form-check-label" for="enable_sitemap">
+                                <strong>Sitemap.xml 활성화</strong>
+                            </label>
+                            <div><small class="text-muted">URL: /sitemap.xml</small></div>
+                        </div>
+                        
+                        <div class="form-check form-switch mb-3">
+                            <input class="form-check-input" type="checkbox" name="enable_rss" value="true" id="enable_rss" {% if config.enable_rss %}checked{% endif %}>
+                            <label class="form-check-label" for="enable_rss">
+                                <strong>RSS 피드 활성화</strong>
+                            </label>
+                            <div><small class="text-muted">URL: /rss.xml</small></div>
+                        </div>
+                        
+                        <div class="form-check form-switch mb-3">
+                            <input class="form-check-input" type="checkbox" name="enable_indexnow" value="true" id="enable_indexnow" {% if config.enable_indexnow %}checked{% endif %}>
+                            <label class="form-check-label" for="enable_indexnow">
+                                <strong>IndexNow 활성화</strong>
+                            </label>
+                            <div><small class="text-muted">새 글 작성시 자동으로 검색엔진에 알림</small></div>
+                        </div>
+                        
+                        {% if config.enable_indexnow or request.query_params.get('enable_indexnow') %}
+                        <div class="mb-3 ms-4">
+                            <label for="indexnow_key" class="form-label">IndexNow API Key</label>
+                            <input type="text" class="form-control" id="indexnow_key" name="indexnow_key" value="{{ config.indexnow_key }}">
+                            <small class="text-muted">IndexNow API 키를 입력하세요</small>
+                        </div>
+                        {% endif %}
+                        
+                        <hr class="my-4">
+                        
+                        <div class="d-flex justify-content-between">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-save"></i> 설정 저장
+                            </button>
+                            <div>
+                                <a href="/admin/seo/sitemap" class="btn btn-secondary">
+                                    <i class="bi bi-file-earmark-text"></i> 사이트맵 보기
+                                </a>
+                                <a href="/admin/seo/robots" class="btn btn-secondary">
+                                    <i class="bi bi-robot"></i> Robots.txt
+                                </a>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="bi bi-info-circle"></i> SEO 도움말
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <h6>주요 기능</h6>
+                    <ul class="small">
+                        <li><strong>Sitemap.xml</strong>: 검색엔진에 사이트 구조 알림</li>
+                        <li><strong>RSS</strong>: 최신 글 자동 배포</li>
+                        <li><strong>Robots.txt</strong>: 크롤링 규칙 설정</li>
+                        <li><strong>IndexNow</strong>: 빠른 인덱싱</li>
+                    </ul>
+                    
+                    <hr>
+                    
+                    <h6>검색엔진 등록</h6>
+                    <ul class="list-unstyled small">
+                        <li class="mb-2">
+                            <a href="https://search.google.com/search-console" target="_blank">
+                                <i class="bi bi-google"></i> Google Search Console
+                            </a>
+                        </li>
+                        <li class="mb-2">
+                            <a href="https://searchadvisor.naver.com/" target="_blank">
+                                <i class="bi bi-search"></i> 네이버 서치어드바이저
+                            </a>
+                        </li>
+                        <li>
+                            <a href="https://webmaster.daum.net/" target="_blank">
+                                <i class="bi bi-search"></i> 다음 검색등록
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            
+            {% if config.enable_sitemap or config.enable_rss %}
+            <div class="card shadow mb-4 border-success">
+                <div class="card-header bg-success text-white py-3">
+                    <h6 class="m-0 font-weight-bold">
+                        <i class="bi bi-check-circle"></i> 활성화된 기능
+                    </h6>
+                </div>
+                <div class="card-body">
+                    {% if config.enable_sitemap %}
+                    <p class="mb-2">
+                        ✅ <a href="/sitemap.xml" target="_blank">Sitemap.xml</a>
+                    </p>
+                    {% endif %}
+                    {% if config.enable_rss %}
+                    <p class="mb-2">
+                        ✅ <a href="/rss.xml" target="_blank">RSS Feed</a>
+                    </p>
+                    {% endif %}
+                    <p class="mb-0">
+                        ✅ <a href="/robots.txt" target="_blank">Robots.txt</a>
+                    </p>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+

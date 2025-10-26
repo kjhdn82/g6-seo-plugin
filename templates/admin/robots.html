@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+
+{% block title %}Robots.txt 관리{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <h1 class="h3 mb-4 text-gray-800">
+        <i class="bi bi-robot"></i> Robots.txt 관리
+    </h1>
+    
+    {% if request.query_params.get('saved') %}
+    <div class="alert alert-success alert-dismissible fade show">
+        <i class="bi bi-check-circle"></i> Robots.txt가 저장되었습니다.
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    {% endif %}
+    
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3 d-flex justify-content-between align-items-center">
+                    <h6 class="m-0 font-weight-bold text-primary">Robots.txt 편집</h6>
+                    <a href="{{ robots_url }}" target="_blank" class="btn btn-sm btn-outline-primary">
+                        <i class="bi bi-box-arrow-up-right"></i> 미리보기
+                    </a>
+                </div>
+                <div class="card-body">
+                    <form method="post" action="/admin/seo/robots">
+                        <div class="mb-3">
+                            <textarea class="form-control font-monospace" name="robots_txt" rows="15" style="font-size: 13px;">{{ config.robots_txt }}</textarea>
+                        </div>
+                        
+                        <div class="alert alert-warning">
+                            <i class="bi bi-exclamation-triangle"></i>
+                            <strong>주의사항</strong>
+                            <ul class="mb-0 mt-2 small">
+                                <li>잘못된 설정시 검색엔진이 사이트를 크롤링하지 못할 수 있습니다.</li>
+                                <li><code>{site_url}</code>은 자동으로 사이트 URL로 변환됩니다.</li>
+                            </ul>
+                        </div>
+                        
+                        <div class="d-flex justify-content-between">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-save"></i> 저장
+                            </button>
+                            <button type="button" class="btn btn-secondary" onclick="resetDefault()">
+                                <i class="bi bi-arrow-counterclockwise"></i> 기본값으로 복원
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="bi bi-info-circle"></i> Robots.txt 안내
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <h6>기본 문법</h6>
+                    <pre class="bg-light p-2 small"><code>User-agent: *
+Allow: /
+Disallow: /admin/</code></pre>
+                    
+                    <hr>
+                    
+                    <h6>주요 지시어</h6>
+                    <ul class="small">
+                        <li><code>User-agent:</code> 크롤러 지정</li>
+                        <li><code>Allow:</code> 허용할 경로</li>
+                        <li><code>Disallow:</code> 차단할 경로</li>
+                        <li><code>Sitemap:</code> 사이트맵 위치</li>
+                    </ul>
+                    
+                    <hr>
+                    
+                    <h6>테스트</h6>
+                    <a href="https://www.google.com/webmasters/tools/robots-testing-tool" target="_blank" class="btn btn-sm btn-outline-primary w-100">
+                        <i class="bi bi-box-arrow-up-right"></i> Google Robots 테스트
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function resetDefault() {
+    if(confirm('기본값으로 복원하시겠습니까?')) {
+        const defaultRobots = `User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /bbs/login
+Disallow: /bbs/register
+Disallow: /bbs/password
+
+Sitemap: {site_url}/sitemap.xml`;
+        
+        document.querySelector('[name="robots_txt"]').value = defaultRobots;
+    }
+}
+</script>
+{% endblock %}
+
